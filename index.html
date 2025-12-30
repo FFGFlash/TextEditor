@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WASM Text Editor</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #3a3a3a;
+        display: grid;
+        place-content: center;
+        min-height: 100dvh;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="editor" width="800" height="600"></canvas>
+    <script type="module">
+      import init, { WasmEditor } from "/pkg/text_editor.js";
+
+      async function run() {
+        await init();
+        const editor = new WasmEditor("editor");
+        editor.load_content("Hello WASM!\nLine 2\nLine 3");
+
+        document.addEventListener("keydown", (e) => {
+          e.preventDefault();
+          editor.handle_key_event(e);
+        });
+      }
+
+      run();
+    </script>
+  </body>
+</html>

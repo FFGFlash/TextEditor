@@ -69,6 +69,18 @@ impl TuiBackend {
       .map(|s| s.to_string())
   }
 
+  fn get_highlighter(&self) -> HighlightLines<'_> {
+    let syntax = self
+      .current_file_extension
+      .as_ref()
+      .and_then(|ext| self.syntax_set.find_syntax_by_extension(ext))
+      .unwrap_or_else(|| self.syntax_set.find_syntax_plain_text());
+
+    let theme = &self.theme_set[two_face::theme::EmbeddedThemeName::Base16OceanDark];
+
+    HighlightLines::new(syntax, theme)
+  }
+
   pub fn run(&mut self, buffer: &mut Buffer, filepath: &mut Option<PathBuf>) -> io::Result<()> {
     if let Some(path) = filepath {
       self.set_file_extension(&path);
@@ -270,15 +282,7 @@ impl EditorBackend for TuiBackend {
 
     let _ = queue!(stdout, Clear(ClearType::All));
 
-    let syntax = self
-      .current_file_extension
-      .as_ref()
-      .and_then(|ext| self.syntax_set.find_syntax_by_extension(ext))
-      .unwrap_or_else(|| self.syntax_set.find_syntax_plain_text());
-
-    let theme = &self.theme_set[two_face::theme::EmbeddedThemeName::Base16OceanDark];
-
-    let mut highlighter = HighlightLines::new(syntax, theme);
+    let mut highlighter = self.get_highlighter();
 
     for row in 0..visible_lines {
       let file_row = row + self.scroll_offset;

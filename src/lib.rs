@@ -17,12 +17,7 @@ use wasm_bindgen::prelude::*;
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen(start)]
 pub fn start() {
-  std::panic::set_hook(Box::new(console_error_panic_hook));
-}
-
-#[cfg(target_arch = "wasm32")]
-fn console_error_panic_hook(info: &std::panic::PanicInfo) {
-  web_sys::console::error_1(&format!("{}", info).into());
+  std::panic::set_hook(Box::new(console_error_panic_hook::hook));
 }
 
 #[cfg(target_arch = "wasm32")]
